@@ -17,10 +17,12 @@ import (
 func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 
-	pool, err := pgxpool.New(
-		ctx,
-		"postgres://pills:pills@localhost:5432/pills?sslmode=disable",
-	)
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		log.Fatal("DATABASE_URL is required")
+	}
+
+	pool, err := pgxpool.New(ctx, databaseURL)
 	if err != nil {
 		cancel()
 		log.Fatal("Error creating pool: ", err)
